@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#161a1c" />
+    <title>Snow Rally</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Snow Rally game canvas"></canvas>
+
+      <div id="minimap" aria-label="Minimap">
+        <canvas id="minimap-canvas" width="264" height="264"></canvas>
+        <span class="minimap-north">N</span>
+      </div>
+
+      <header id="title-card">
+        <p class="eyebrow">Phase 7-8 · Challenges</p>
+        <h1>Snow Rally</h1>
+        <p class="subtitle">Drive to a gold flag and press E. Ten challenges, medals, XP, credits and levels are live.</p>
+        <div class="status-row">
+          <span id="quality-badge">Detecting quality…</span>
+          <span id="fps-badge">— fps</span>
+          <span id="drift-badge">Grip</span>
+        </div>
+      </header>
+
+      <div id="speedo" aria-hidden="true">
+        <strong id="speed-value">0</strong><span>km/h</span>
+      </div>
+
+      <div id="touch-controls" aria-label="Touch driving controls">
+        <div class="touch-left">
+          <button type="button" data-touch="left" aria-label="Steer left">‹</button>
+          <button type="button" data-touch="right" aria-label="Steer right">›</button>
+        </div>
+        <div class="touch-right">
+          <button type="button" data-touch="handbrake" aria-label="Handbrake">HB</button>
+          <button type="button" data-touch="brake" aria-label="Brake">BRAKE</button>
+          <button type="button" data-touch="throttle" aria-label="Accelerate">GAS</button>
+        </div>
+      </div>
+
+      <button id="reset-button" type="button">Reset · R</button>
+      <div id="route-chip" hidden>
+        <span id="route-text"></span>
+        <button id="route-clear" type="button">Clear</button>
+      </div>
+      <div id="zone-toast" hidden></div>
+      <section id="full-map" hidden aria-label="Full map">
+        <div class="map-head">
+          <div>
+            <p class="eyebrow">Snow Rally valley</p>
+            <h2>Map</h2>
+          </div>
+          <p class="map-hint">Click anywhere to set a GPS route. Drag to pan, scroll to zoom.</p>
+          <button id="map-close" type="button">Close · M</button>
+        </div>
+        <div class="map-body">
+          <canvas id="map-canvas"></canvas>
+          <aside id="poi-list" aria-label="Places"></aside>
+        </div>
+      </section>
+
+      <section id="title-screen" aria-label="Title screen">
+        <div class="title-panel">
+          <p class="eyebrow">Snow Rally</p>
+          <h2 id="title-heading">Welcome to the valley</h2>
+          <p id="title-sub">Free-roam snow driving, challenges, home garage.</p>
+          <label class="name-label" for="name-input">What should we call you, driver?</label>
+          <input id="name-input" type="text" maxlength="16" placeholder="Your name" autocomplete="off" />
+          <div class="title-actions">
+            <button id="continue-button" type="button" hidden>Continue</button>
+            <button id="new-game-button" type="button">New Game</button>
+          </div>
+          <details class="save-tools">
+            <summary>Save backup</summary>
+            <textarea id="save-code" rows="3" placeholder="Export code appears here. Paste a code to import."></textarea>
+            <div class="title-actions">
+              <button id="export-button" type="button">Export save</button>
+              <button id="import-button" type="button">Import save</button>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section id="garage-panel" hidden aria-label="Garage">
+        <div class="garage-head">
+          <div>
+            <p class="eyebrow">Home garage</p>
+            <h2 id="garage-title">Garage</h2>
+          </div>
+          <button id="garage-close" type="button">Close · E</button>
+        </div>
+        <p id="garage-stats"></p>
+        <h3>Paint</h3>
+        <div id="paint-row"></div>
+        <h3>Home</h3>
+        <div class="title-actions">
+          <button id="sleep-button" type="button">Sleep · change time</button>
+          <button id="save-button" type="button">Save game</button>
+          <button id="open-map-button" type="button">Map table</button>
+        </div>
+        <p class="garage-note">Buy and modify cars unlocks in Phase 9. Your Alpen G is parked in slot 1 of 2.</p>
+      </section>
+      <div id="prompt-chip" hidden></div>
+      <section id="challenge-panel" hidden aria-label="Challenge">
+        <p class="eyebrow" id="challenge-kind">Challenge</p>
+        <h2 id="challenge-name"></h2>
+        <p id="challenge-detail"></p>
+        <p id="challenge-targets"></p>
+        <div class="title-actions">
+          <button id="challenge-start" type="button">Start</button>
+          <button id="challenge-cancel" type="button" class="secondary">Cancel</button>
+        </div>
+      </section>
+      <div id="challenge-hud" hidden>
+        <strong id="challenge-timer">0:00.0</strong>
+        <span id="challenge-status"></span>
+        <span id="pacenote"></span>
+      </div>
+      <section id="results-panel" hidden aria-label="Results">
+        <p class="eyebrow">Result</p>
+        <h2 id="results-title"></h2>
+        <p id="results-detail"></p>
+        <div class="title-actions">
+          <button id="results-retry" type="button">Retry</button>
+          <button id="results-close" type="button" class="secondary">Free roam</button>
+        </div>
+      </section>
+      <div id="countdown" hidden>3</div>
+      <div id="loader" role="status" aria-live="polite">
+        <p>Snow Rally</p>
+        <span>Loading valley…</span>
+      </div>
+    </main>
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"}}</script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
