@@ -141,12 +141,23 @@ const terrainMaterial = new THREE.MeshStandardMaterial({
   vertexColors: true, map: snowTex.map, normalMap: snowNormal(), normalScale: new THREE.Vector2(0.85, 0.85), roughnessMap: roughnessCanvas(0.92, 0.16, 110), roughness: 1,
 });
 terrainMaterial.onBeforeCompile = (shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
+    .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
+    .replace(
     '#include <emissivemap_fragment>',
     `#include <emissivemap_fragment>
      vec3 sssView = normalize(vViewPosition);
      float sssFresnel = pow(1.0 - abs(dot(normalize(normal), sssView)), 3.0);
-     totalEmissiveRadiance += vec3(0.36, 0.42, 0.48) * sssFresnel * 0.16;`,
+     totalEmissiveRadiance += vec3(0.30, 0.42, 0.52) * sssFresnel * 0.13;
+     // Snow sparkle: world-cell glints, faded with distance (research loop C).
+     float sparkDist = length(vViewPosition);
+     vec2 cell = floor(vWorldPos.xz * 14.0);
+     float hash = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+     float glint = step(0.985, hash) * pow(sssFresnel + 0.25, 2.0);
+     totalEmissiveRadiance += vec3(1.0, 0.98, 0.94) * glint * 0.55 * smoothstep(65.0, 18.0, sparkDist);`,
   );
 };
 const ground = new THREE.Mesh(terrainGeometry, terrainMaterial);
@@ -253,7 +264,7 @@ const trunks = new THREE.InstancedMesh(
   new THREE.MeshStandardMaterial({ color: 0x4a382b, roughness: 1 }),
   treeCount,
 );
-const pineMat = new THREE.MeshStandardMaterial({ color: 0x2b453a, roughness: 0.96, flatShading: true });
+const pineMat = new THREE.MeshStandardMaterial({ color: 0x1e3a2e, roughness: 0.96, flatShading: true });
 const pineSnowMat = new THREE.MeshStandardMaterial({ color: 0xe9efec, roughness: 0.95, flatShading: true });
 const tops = new THREE.InstancedMesh(new THREE.ConeGeometry(2.6, 5.2, 9), pineMat, treeCount);
 const mids = new THREE.InstancedMesh(new THREE.ConeGeometry(2.0, 4.4, 9), pineMat, treeCount);
