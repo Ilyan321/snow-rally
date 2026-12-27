@@ -48,7 +48,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = quality.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.AgXToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.42;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -83,7 +83,7 @@ scene.fog = new THREE.FogExp2(0xd7e0e2, 0.00032);
   const envScene = new THREE.Scene();
   envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 18), skyMaterial.clone()));
   scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.85;
 }
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 2200);
 
@@ -1230,9 +1230,9 @@ function applyTimeOfDay(mode: SaveData['timeOfDay']) {
   save.timeOfDay = mode;
   const uniforms = (window as unknown as { __skyUniforms?: Record<string, { value: THREE.Color }> }).__skyUniforms;
   if (mode === 'day') {
-    sun.intensity = 2.65; sun.color.set(0xffdfae); hemisphere.intensity = 0.82;
+    sun.intensity = 3.4; sun.color.set(0xffe3b0); hemisphere.intensity = 1.0;
     scene.fog = new THREE.FogExp2(0xd7e0e2, 0.00032);
-    uniforms?.topColor.value.set(0x5f7f96); uniforms?.horizonColor.value.set(0xe8e2d4);
+    uniforms?.topColor.value.set(0x3d6f9e); uniforms?.horizonColor.value.set(0xf2e8d5);
   } else if (mode === 'dusk') {
     sun.intensity = 1.7; sun.color.set(0xff9d5c); hemisphere.intensity = 0.72;
     scene.fog = new THREE.FogExp2(0xc7a58e, 0.00045);
@@ -1932,15 +1932,15 @@ function animate() {
   const hBack = terrainHeight(vehicle.x - Math.sin(vehicle.heading) * 2.2, vehicle.z - Math.cos(vehicle.heading) * 2.2);
   const hRight = terrainHeight(vehicle.x + Math.cos(vehicle.heading) * 1.1, vehicle.z - Math.sin(vehicle.heading) * 1.1);
   const hLeft = terrainHeight(vehicle.x - Math.cos(vehicle.heading) * 1.1, vehicle.z + Math.sin(vehicle.heading) * 1.1);
-  carBody.rotation.x = Math.atan2(hBack - hFront, 4.4) + THREE.MathUtils.clamp((controls.throttle - controls.brake) * -0.018, -0.035, 0.035);
-  carBody.rotation.z = Math.atan2(hRight - hLeft, 2.2) + THREE.MathUtils.clamp(-vehicle.lateralSpeed * 0.012, -0.11, 0.11);
+  carBody.rotation.x = THREE.MathUtils.clamp(Math.atan2(hBack - hFront, 4.4), -0.16, 0.16) + THREE.MathUtils.clamp((controls.throttle - controls.brake) * -0.018, -0.035, 0.035);
+  carBody.rotation.z = THREE.MathUtils.clamp(Math.atan2(hRight - hLeft, 2.2), -0.14, 0.14) + THREE.MathUtils.clamp(-vehicle.lateralSpeed * 0.012, -0.11, 0.11);
   for (const wheel of wheels) {
     wheel.pivot.rotation.y = wheel.front ? -vehicle.visualSteerAngle : 0;
     wheel.spin.rotation.x = vehicle.wheelSpin;
     const wx = vehicle.x + Math.cos(vehicle.heading) * wheel.x + Math.sin(vehicle.heading) * wheel.z;
     const wz = vehicle.z - Math.sin(vehicle.heading) * wheel.x + Math.cos(vehicle.heading) * wheel.z;
     const groundY = terrainHeight(wx, wz) - carY;
-    wheel.pivot.position.y = 0.52 + THREE.MathUtils.clamp(groundY, -0.16, 0.22);
+    wheel.pivot.position.y = 0.52 + THREE.MathUtils.clamp(groundY, -0.07, 0.1);
   }
   carBody.position.y = Math.sin(elapsed * 17) * Math.min(0.03, vehicle.speed * 0.0009) * (surface.label === 'Deep snow' ? 1.7 : 1);
   carModel.brakeLightMaterial.emissiveIntensity = controls.brake > 0 && vehicle.forwardSpeed > 0.4 ? 3.4 : 0.9;
@@ -1948,9 +1948,9 @@ function animate() {
 
   const fx = Math.sin(vehicle.heading);
   const fz = Math.cos(vehicle.heading);
-  desiredCamera.set(vehicle.x - fx * 10.6, Math.max(carY + 4.4, terrainHeight(vehicle.x - fx * 10.6, vehicle.z - fz * 10.6) + 2.2), vehicle.z - fz * 10.6);
+  desiredCamera.set(vehicle.x - fx * 9.2, carY + 3.1, vehicle.z - fz * 9.2);
   camera.position.lerp(desiredCamera, 1 - Math.exp(-4.2 * delta));
-  cameraTarget.set(vehicle.x + fx * 7.5, carY + 1.55, vehicle.z + fz * 7.5);
+  cameraTarget.set(vehicle.x + fx * 6.5, carY + 1.35, vehicle.z + fz * 6.5);
   camera.lookAt(cameraTarget);
   const targetFov = 56 + Math.min(1, vehicle.speed / 49) * 9;
   if (Math.abs(camera.fov - targetFov) > 0.05) {

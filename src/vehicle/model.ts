@@ -110,11 +110,11 @@ export function createAlpenG(shadows: boolean): CarModel {
     spot.target.position.set(side * 1.4, 0.2, 26);
     body.add(spot, spot.target);
     const cone = new THREE.Mesh(
-      new THREE.ConeGeometry(1.9, 15, 20, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xffe8bd, transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      new THREE.ConeGeometry(1.25, 9, 20, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffe8bd, transparent: true, opacity: 0.016, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
     );
     cone.rotation.x = -Math.PI / 2 - 0.045;
-    cone.position.set(side * 0.78, 1.05, 9.6);
+    cone.position.set(side * 0.78, 1.05, 6.8);
     body.add(cone);
     // Fog lamp in bumper.
     const fog = new THREE.Mesh(
