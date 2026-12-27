@@ -47,8 +47,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.pixelRatioCap))
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = quality.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.AgXToneMapping;
-renderer.toneMappingExposure = 1.42;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -92,13 +92,13 @@ scene.add(hemisphere);
 const sun = new THREE.DirectionalLight(0xffdfae, 3.1);
 sun.position.set(-90, 130, -60);
 sun.castShadow = quality.shadows;
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -105;
-sun.shadow.camera.right = 105;
-sun.shadow.camera.top = 105;
-sun.shadow.camera.bottom = -105;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -72;
+sun.shadow.camera.right = 72;
+sun.shadow.camera.top = 72;
+sun.shadow.camera.bottom = -72;
 sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.6;
+sun.shadow.normalBias = 0.05;
 scene.add(sun);
 scene.add(sun.target);
 
@@ -115,7 +115,7 @@ terrainGeometry.rotateX(-Math.PI / 2);
   const pos = terrainGeometry.attributes.position as THREE.BufferAttribute;
   const colors = new Float32Array(pos.count * 3);
   const snow = new THREE.Color(0xf4f1ea);
-  const rock = new THREE.Color(0x8a8d90);
+  const rock = new THREE.Color(0x5d6670);
   const gravel = new THREE.Color(0x9a9184);
   const forestFloor = new THREE.Color(0xdfe3da);
   const tmp = new THREE.Color();
@@ -311,6 +311,9 @@ const caps = new THREE.InstancedMesh(new THREE.ConeGeometry(0.85, 1.7, 9), pineS
     dummy.position.y = baseY + 9.9 * scale;
     dummy.updateMatrix();
     caps.setMatrixAt(placed, dummy.matrix);
+    const tint = 0.75 + random() * 0.55;
+    const pineTint = new THREE.Color(tint * 0.9, tint, tint * 0.92);
+    tops.setColorAt(placed, pineTint); mids.setColorAt(placed, pineTint); tips.setColorAt(placed, pineTint);
     colliders.push({ x, z, r: 0.85 });
     placed++;
   }
@@ -570,8 +573,8 @@ const carBody = carModel.body;
 const wheels = carModel.wheels;
 scene.add(car);
 const contactShadow = new THREE.Mesh(
-  new THREE.CircleGeometry(2.9, 28),
-  new THREE.MeshBasicMaterial({ color: 0x2c3438, transparent: true, opacity: 0.28, depthWrite: false }),
+  new THREE.CircleGeometry(2.45, 28),
+  new THREE.MeshBasicMaterial({ color: 0x2c3438, transparent: true, opacity: 0.16, depthWrite: false }),
 );
 contactShadow.rotation.x = -Math.PI / 2;
 contactShadow.scale.set(0.82, 1.25, 1);
@@ -1249,6 +1252,7 @@ function startGame() {
   if (title) title.hidden = true;
   vehicle.reset(40, 205, Math.PI);
   applySaveToWorld();
+  applyTimeOfDay('day');
   applyCarVisual();
   gameAudio.start();
   showToast(`Welcome, ${save.name}`);
